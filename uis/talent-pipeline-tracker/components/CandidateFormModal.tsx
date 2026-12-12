@@ -263,8 +263,8 @@ function FormContent({ initialData, mode, onClose, onSuccess }: FormContentProps
               </option>
             ))}
             {/* Show non-Brasaland position when editing */}
-            {mode === 'edit' && initialData && !BRASALAND_POSITIONS.includes(initialData.position) && (
-              <option key={initialData.position} value={initialData.position}>
+            {mode === 'edit' && initialData && !BRASALAND_POSITIONS.includes(initialData.position as typeof BRASALAND_POSITIONS[number]) && (
+              <option key={initialData.position} value={initialData.position as typeof BRASALAND_POSITIONS[number]}>
                 {initialData.position} (fuera del catálogo)
               </option>
             )}

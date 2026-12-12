@@ -65,6 +65,14 @@ export default function CandidateDetailContent() {
     }
   }, [candidateId]);
 
+  const handleNotesCountChange = useCallback((count: number) => {
+    setCandidate((prev) => (prev ? { ...prev, notes_count: count } : null));
+  }, []);
+
+  const handleCandidateUpdate = useCallback((updates: Partial<Candidate>) => {
+    setCandidate((prev) => (prev ? { ...prev, ...updates } : null));
+  }, []);
+
   const formatDate = (dateString: string) => {
     const date = new Date(dateString);
     return date.toLocaleDateString('es-CO', {
@@ -244,12 +252,8 @@ export default function CandidateDetailContent() {
         <div className="mt-6">
           <CandidateNotes
             candidateId={candidateId}
-            onNotesCountChange={useCallback((count: number) => {
-              setCandidate((prev) => (prev ? { ...prev, notes_count: count } : null));
-            }, [])}
-            onCandidateUpdate={useCallback((updates) => {
-              setCandidate((prev) => (prev ? { ...prev, ...updates } : null));
-            }, [])}
+            onNotesCountChange={handleNotesCountChange}
+            onCandidateUpdate={handleCandidateUpdate}
           />
         </div>
 

@@ -117,7 +117,7 @@ export function CandidateNotes({
         setAddingNote(false);
       }
     },
-    [candidateId, notes, onNotesCountChange, onCandidateUpdate]
+    [candidateId, notes, noteContent, onNotesCountChange, onCandidateUpdate]
   );
 
   const handleDeleteNote = useCallback(
