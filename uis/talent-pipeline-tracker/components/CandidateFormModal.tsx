@@ -1,0 +1,344 @@
+'use client';
+
+import { useState } from 'react';
+import { trackerApi } from '@/services';
+import { BRASALAND_POSITIONS } from '@/lib/brasaland-domain';
+import type { Candidate, CandidatePayload } from '@/types/candidate';
+
+interface CandidateFormModalProps {
+  isOpen: boolean;
+  onClose: () => void;
+  onSuccess: (candidate: Candidate) => void;
+  initialData?: Candidate;
+  mode?: 'create' | 'edit';
+}
+
+interface FormErrors {
+  [key: string]: string;
+}
+
+export function CandidateFormModal({
+  isOpen,
+  onClose,
+  onSuccess,
+  initialData,
+  mode = 'create',
+}: CandidateFormModalProps) {
+  const [formData, setFormData] = useState<CandidatePayload>({
+    full_name: initialData?.full_name || '',
+    email: initialData?.email || '',
+    phone: initialData?.phone || '',
+    position: initialData?.position || '',
+    linkedin_url: initialData?.linkedin_url || null,
+    cv_url: initialData?.cv_url || null,
+    experience_years: initialData?.experience_years || 0,
+  });
+
+  const [loading, setLoading] = useState(false);
+  const [errors, setErrors] = useState<FormErrors>({});
+  const [apiError, setApiError] = useState<string | null>(null);
+
+  const validateForm = (): boolean => {
+    const newErrors: FormErrors = {};
+
+    if (!formData.full_name.trim()) {
+      newErrors.full_name = 'El nombre completo es requerido';
+    }
+
+    if (!formData.email.trim()) {
+      newErrors.email = 'El correo electrónico es requerido';
+    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email)) {
+      newErrors.email = 'Ingresa un correo electrónico válido';
+    }
+
+    if (!formData.phone.trim()) {
+      newErrors.phone = 'El teléfono es requerido';
+    }
+
+    if (!formData.position.trim()) {
+      newErrors.position = 'La posición es requerida';
+    }
+
+    if (formData.experience_years < 0) {
+      newErrors.experience_years = 'Los años de experiencia no pueden ser negativos';
+    }
+
+    setErrors(newErrors);
+    return Object.keys(newErrors).length === 0;
+  };
+
+  const handleInputChange = (
+    e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>
+  ) => {
+    const { name, value } = e.target;
+
+    if (name === 'experience_years') {
+      setFormData((prev) => ({
+        ...prev,
+        [name]: parseInt(value, 10) || 0,
+      }));
+    } else {
+      setFormData((prev) => ({
+        ...prev,
+        [name]: value,
+      }));
+    }
+
+    if (errors[name]) {
+      setErrors((prev) => {
+        const updated = { ...prev };
+        delete updated[name];
+        return updated;
+      });
+    }
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setApiError(null);
+
+    if (!validateForm()) {
+      return;
+    }
+
+    setLoading(true);
+
+    try {
+      let candidate: Candidate;
+
+      if (mode === 'edit' && initialData) {
+        candidate = await trackerApi.updateRecord(initialData.id, formData);
+      } else {
+        candidate = await trackerApi.createRecord(formData);
+      }
+
+      onSuccess(candidate);
+      handleClose();
+    } catch (error) {
+      const errorMessage = error instanceof Error ? error.message : 'Error desconocido';
+      setApiError(errorMessage);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleClose = () => {
+    setFormData({
+      full_name: '',
+      email: '',
+      phone: '',
+      position: '',
+      linkedin_url: null,
+      cv_url: null,
+      experience_years: 0,
+    });
+    setErrors({});
+    setApiError(null);
+    onClose();
+  };
+
+  if (!isOpen) return null;
+
+  return (
+    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
+      <div className="bg-white rounded-lg shadow-xl max-w-2xl w-full max-h-screen overflow-y-auto">
+        {/* Header */}
+        <div className="sticky top-0 bg-gradient-to-r from-amber-900 via-orange-700 to-red-700 text-white px-6 py-4 flex items-center justify-between">
+          <h2 className="text-xl font-bold">
+            {mode === 'edit' ? 'Editar Candidatura' : 'Nueva Candidatura'}
+          </h2>
+          <button
+            onClick={handleClose}
+            className="text-white hover:text-amber-100 text-2xl leading-none"
+            aria-label="Cerrar"
+          >
+            ×
+          </button>
+        </div>
+
+        {/* Form */}
+        <form onSubmit={handleSubmit} className="p-6 space-y-4">
+          {/* Error Alert */}
+          {apiError && (
+            <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-lg">
+              <p className="font-semibold">Error al guardar</p>
+              <p className="text-sm">{apiError}</p>
+            </div>
+          )}
+
+          {/* Full Name */}
+          <div>
+            <label htmlFor="full_name" className="block text-sm font-medium text-gray-700 mb-1">
+              Nombre Completo *
+            </label>
+            <input
+              id="full_name"
+              name="full_name"
+              type="text"
+              value={formData.full_name}
+              onChange={handleInputChange}
+              className={`w-full px-3 py-2 border rounded-md shadow-sm focus:outline-none focus:ring-amber-500 focus:border-amber-500 ${
+                errors.full_name ? 'border-red-500' : 'border-gray-300'
+              }`}
+              placeholder="Juan Pérez"
+            />
+            {errors.full_name && (
+              <p className="text-red-600 text-sm mt-1">{errors.full_name}</p>
+            )}
+          </div>
+
+          {/* Email */}
+          <div>
+            <label htmlFor="email" className="block text-sm font-medium text-gray-700 mb-1">
+              Correo Electrónico *
+            </label>
+            <input
+              id="email"
+              name="email"
+              type="email"
+              value={formData.email}
+              onChange={handleInputChange}
+              className={`w-full px-3 py-2 border rounded-md shadow-sm focus:outline-none focus:ring-amber-500 focus:border-amber-500 ${
+                errors.email ? 'border-red-500' : 'border-gray-300'
+              }`}
+              placeholder="juan@example.com"
+            />
+            {errors.email && <p className="text-red-600 text-sm mt-1">{errors.email}</p>}
+          </div>
+
+          {/* Phone */}
+          <div>
+            <label htmlFor="phone" className="block text-sm font-medium text-gray-700 mb-1">
+              Teléfono *
+            </label>
+            <input
+              id="phone"
+              name="phone"
+              type="tel"
+              value={formData.phone}
+              onChange={handleInputChange}
+              className={`w-full px-3 py-2 border rounded-md shadow-sm focus:outline-none focus:ring-amber-500 focus:border-amber-500 ${
+                errors.phone ? 'border-red-500' : 'border-gray-300'
+              }`}
+              placeholder="+57 300 123 4567"
+            />
+            {errors.phone && <p className="text-red-600 text-sm mt-1">{errors.phone}</p>}
+          </div>
+
+          {/* Position */}
+          <div>
+            <label htmlFor="position" className="block text-sm font-medium text-gray-700 mb-1">
+              Posición *
+            </label>
+            <select
+              id="position"
+              name="position"
+              value={formData.position}
+              onChange={handleInputChange}
+              className={`w-full px-3 py-2 border rounded-md shadow-sm focus:outline-none focus:ring-amber-500 focus:border-amber-500 ${
+                errors.position ? 'border-red-500' : 'border-gray-300'
+              }`}
+            >
+              <option value="">Selecciona una posición...</option>
+              {BRASALAND_POSITIONS.map((position) => (
+                <option key={position} value={position}>
+                  {position}
+                </option>
+              ))}
+            </select>
+            {errors.position && (
+              <p className="text-red-600 text-sm mt-1">{errors.position}</p>
+            )}
+          </div>
+
+          {/* Experience Years */}
+          <div>
+            <label
+              htmlFor="experience_years"
+              className="block text-sm font-medium text-gray-700 mb-1"
+            >
+              Años de Experiencia *
+            </label>
+            <input
+              id="experience_years"
+              name="experience_years"
+              type="number"
+              min="0"
+              value={formData.experience_years}
+              onChange={handleInputChange}
+              className={`w-full px-3 py-2 border rounded-md shadow-sm focus:outline-none focus:ring-amber-500 focus:border-amber-500 ${
+                errors.experience_years ? 'border-red-500' : 'border-gray-300'
+              }`}
+              placeholder="5"
+            />
+            {errors.experience_years && (
+              <p className="text-red-600 text-sm mt-1">{errors.experience_years}</p>
+            )}
+          </div>
+
+          {/* LinkedIn URL */}
+          <div>
+            <label htmlFor="linkedin_url" className="block text-sm font-medium text-gray-700 mb-1">
+              URL de LinkedIn (Opcional)
+            </label>
+            <input
+              id="linkedin_url"
+              name="linkedin_url"
+              type="url"
+              value={formData.linkedin_url || ''}
+              onChange={handleInputChange}
+              className="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-amber-500 focus:border-amber-500"
+              placeholder="https://linkedin.com/in/juan-perez"
+            />
+          </div>
+
+          {/* CV URL */}
+          <div>
+            <label htmlFor="cv_url" className="block text-sm font-medium text-gray-700 mb-1">
+              URL del CV (Opcional)
+            </label>
+            <input
+              id="cv_url"
+              name="cv_url"
+              type="url"
+              value={formData.cv_url || ''}
+              onChange={handleInputChange}
+              className="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-amber-500 focus:border-amber-500"
+              placeholder="https://example.com/cv/juan-perez.pdf"
+            />
+          </div>
+
+          {/* Footer */}
+          <div className="flex gap-3 pt-4 border-t">
+            <button
+              type="button"
+              onClick={handleClose}
+              className="flex-1 px-4 py-2 border border-gray-300 rounded-md text-gray-700 hover:bg-gray-50 font-medium transition-colors"
+            >
+              Cancelar
+            </button>
+            <button
+              type="submit"
+              disabled={loading}
+              className="flex-1 px-4 py-2 bg-gradient-to-r from-amber-600 to-orange-600 text-white rounded-md hover:from-amber-700 hover:to-orange-700 font-medium transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+            >
+              {loading ? (
+                <span className="flex items-center justify-center">
+                  <svg className="animate-spin -ml-1 mr-3 h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                    <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
+                    <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                  </svg>
+                  Guardando...
+                </span>
+              ) : mode === 'edit' ? (
+                'Actualizar'
+              ) : (
+                'Crear Candidatura'
+              )}
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  );
+}
