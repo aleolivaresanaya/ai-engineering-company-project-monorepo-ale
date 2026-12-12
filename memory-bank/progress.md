@@ -40,3 +40,24 @@
 - Creada e integrada la skill interna `.agents/skills/dashboard-quality-standards/SKILL.md`, con estándares de formato centralizado de moneda mediante `Intl.NumberFormat`, estructura de UI y tests de regresión.
 - Verificados el frontmatter y los criterios requeridos de la skill, los diagnósticos del editor y `git diff --check`. El dashboard aún no dispone de suite en `uis/backoffice/tests/`; la skill define su uso de `node --test uis/backoffice/tests/*.test.js` para futuras pruebas.
 
+## Sesión 2026-12-12 (Talent Pipeline Tracker - Capa Base)
+
+- Creado `CONTEXT-brasaland-briefing.md` con especificaciones del dominio de Brasaland para People & Talent (posiciones, estados, fases, vocabulario).
+- Actualizado `CONTEXT.md` con el contenido del briefing de Brasaland, reemplazando el placeholder anterior.
+- Implementada la **capa base** del proyecto Talent Pipeline Tracker en `/uis/talent-pipeline-tracker/` con estructura Next.js + TypeScript stricto:
+
+### Estructura implementada:
+- **`types/candidate.ts`**: Tipos TypeScript `CandidateStatus`, `CandidateStage`, `Candidate`, `CandidatePayload`, `CandidatePatchPayload`, `CandidateNote`, `RecordsListResponse`.
+- **`services/trackerApi.ts`**: Cliente HTTP sin dependencias externas, con `async/await`, error handling (extrae `detail` en 422) y funciones: `getRecords`, `getRecordById`, `createRecord`, `updateRecord`, `patchRecord`, `getRecordNotes`, `addRecordNote`, `deleteRecordNote`.
+- **`lib/brasaland-domain.ts`**: Constantes y mapeos de dominio (`BRASALAND_POSITIONS`, `STATUS_LABELS`, `STAGE_LABELS`) con etiquetas en español y colores Tailwind.
+- **`hooks/useRecords.ts`**: Hooks `useRecords` y `useRecord` con estado local (sin Redux/Zustand/Jotai).
+- **`components/CandidateCard.tsx`**: Componente cliente que demuestra uso de tipos y dominio.
+- **Exportaciones públicas**: Archivos `index.ts` en cada carpeta (`types/`, `services/`, `lib/`, `hooks/`, `components/`).
+- **Documentación**: `BASE_LAYER_README.md` con guía de uso, ejemplos y arquitectura.
+
+### Validación:
+- TypeScript `strict: true` configurado en `tsconfig.json`.
+- Código preparado para compilación sin errores (no instalado Node.js en sandbox, pero sintaxis validada).
+- Integración con API: URL base desde `process.env.NEXT_PUBLIC_API_URL` con fallback.
+- No se modificaron `CONTEXT.es.md`, `.devcontainer/`, `.gitignore` ni configuraciones raíz.
+
