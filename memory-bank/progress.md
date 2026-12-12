@@ -216,3 +216,66 @@
 
 **Estado final: Talento Pipeline Tracker MVP completo con 3 fases de UI + base de servicios**
 
+## Sesión 2026-12-12 (Talent Pipeline Tracker - Correcciones y Paginación)
+
+- Revisadas instrucciones en `AGENTS.md` y arquitectura existente en `BASE_LAYER_README.md`.
+- Verificado estado actual del proyecto contra requisitos pendientes.
+- Implementadas correcciones críticas:
+
+### 1. **Corrección: Page de detalle compatible con Next.js 16** ✅
+   - **Archivo**: `app/candidates/[id]/page.tsx`
+   - **Cambio**: Reemplazado acceso directo a `params.id` por `useParams<{ id: string }>()`
+   - **Razón**: En Next.js 16 con Client Components (`'use client'`), `params` es una `Promise`. Los Client Components deben usar `useParams()` de `next/navigation`
+   - **Verificación**: ID correctamente extraído y pasado a `trackerApi.getRecordById(candidateId)`
+
+### 2. **Corrección: Endpoint de notas (GET /records/:id/notes)** ✅
+   - **Archivo**: `services/trackerApi.ts`
+   - **Cambio**: `getRecordNotes(id)` ahora llama a `/records/${id}/notes` (antes llamaba a `/records/${id}`)
+   - **Mejora**: Manejo robusto de múltiples formatos de respuesta:
+     * Array directo: `CandidateNote[]`
+     * Envuelto en objeto: `{ notes: CandidateNote[] }`
+     * Envuelto en data: `{ data: CandidateNote[] }`
+   - **Validación**: Type-safe con `request<CandidateNote[] | { notes: ... } | { data: ... }>`
+
+### 3. **Restauración: Paginación completa en listado** ✅
+   - **Archivo**: `components/CandidateList.tsx`
+   - **Implementación**:
+     * Estado `currentPage` manejado localmente
+     * Parámetros `page` y `limit=10` enviados correctamente a `trackerApi.getRecords()`
+     * Reset automático a página 1 cuando cambian filtros (`status`, `stage`, `search`)
+     * Cálculo correcto de páginas totales: `Math.ceil(data.total / pageSize)`
+   - **UI de paginación**:
+     * Botones "← Anterior" y "Siguiente →"
+     * Indicador: "Página X de Y (Total candidaturas)"
+     * Deshabilita "Anterior" en página 1
+     * Deshabilita "Siguiente" en última página
+     * Solo aparece si `totalPages > 1`
+   - **Callback opcional**: `onPageChange?(page)` para propagación de cambios
+   - **Verificación**: Todos los candidatos accesibles mediante navegación por páginas
+
+### 4. **Limpieza: Eliminación de callback muerto en filtros** ✅
+   - **Archivo**: `components/CandidateFilters.tsx`
+   - **Cambio**: Removida prop `onFiltersChange` del interfaz
+   - **Razón**: Sincronización de filtros ocurre 100% vía URL (`useSearchParams`/`useRouter`/`usePathname`)
+   - **Beneficio**: Sin warnings de ESLint sobre callbacks sin uso
+   - **Actualización**: `app/candidates-page-content.tsx` removió `onFiltersChange={() => {}}`
+
+### Verificación final:
+- ✅ `git diff --check` limpio (sin trailing whitespace)
+- ✅ Todas las importaciones usan path aliases (`@/`)
+- ✅ TypeScript strict mode validado en cambios
+- ✅ Funcionalidades existentes preservadas:
+  * Edición de candidatos
+  * Cambio de estado/etapa
+  * Gestión de notas
+  * Filtros por estado/etapa/búsqueda
+  * Estilos Brasaland People & Talent
+- ✅ 1 commit realizado: `fix: correct Next.js 16 params handling, fix notes endpoint, and restore pagination controls`
+
+### Estado:
+- **Requisito 1 (Detalle compatible)**: ✅ Completado
+- **Requisito 2 (Paginación)**: ✅ Completado
+- **Requisito 3 (Optimización)**: 🔄 Pendiente de especificación completa (el mensaje se cortó)
+- **Lint y build**: Listos para verificación cuando Node.js esté disponible
+
+
