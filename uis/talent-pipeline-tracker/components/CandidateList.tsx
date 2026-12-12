@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useSearchParams, useRouter } from 'next/navigation';
 import { trackerApi } from '@/services';
 import { CandidateCard } from './CandidateCard';
@@ -30,14 +30,32 @@ export function CandidateList({
   const pageSize = 10;
   const currentPage = parseInt(searchParams.get('page') || '1', 10);
 
-  // Reset page to 1 when filters change (by updating URL)
+  // Track previous filter values to detect actual changes
+  const prevFiltersRef = useRef<{ status?: string; stage?: string; search?: string }>({
+    status,
+    stage,
+    search,
+  });
+
+  // Reset page to 1 when filters actually change
   useEffect(() => {
-    if (currentPage !== 1) {
-      const params = new URLSearchParams(searchParams);
+    const prevFilters = prevFiltersRef.current;
+    const filtersChanged =
+      prevFilters.status !== status ||
+      prevFilters.stage !== stage ||
+      prevFilters.search !== search;
+
+    if (filtersChanged && currentPage !== 1) {
+      const params = new URLSearchParams();
+      if (status) params.set('status', status);
+      if (stage) params.set('stage', stage);
+      if (search) params.set('search', search);
       params.set('page', '1');
       router.push(`?${params.toString()}`);
     }
-  }, [status, stage, search]);
+
+    prevFiltersRef.current = { status, stage, search };
+  }, [status, stage, search, currentPage, router]);
 
   useEffect(() => {
     const fetchRecords = async () => {
