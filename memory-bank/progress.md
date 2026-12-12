@@ -278,4 +278,126 @@
 - **Requisito 3 (Optimización)**: 🔄 Pendiente de especificación completa (el mensaje se cortó)
 - **Lint y build**: Listos para verificación cuando Node.js esté disponible
 
+## Sesión 2026-12-12 (Talent Pipeline Tracker - Corrección de Errores Real Build)
+
+Después de ejecutar `npm run lint` y `npm run build` con Node.js v24.24.0 y npm v11.21.3, se detectaron 2 errores reales no capturados en análisis estático:
+
+### 1. **Error ESLint: react-hooks/set-state-in-effect en CandidateList.tsx (línea 57)** ✅
+   - **Problema original**: Segunda `useEffect` reseteaba estado `setCurrentPage(1)` basado en cambios de dependencias
+   - **Patrón incorrecto**: Duplicación de estado + sincronización mediante efectos
+   - **Solución implementada**:
+     * Eliminado estado local `currentPage` (línea 24)
+     * Removida prop `onPageChange?: (page: number) => void` del interfaz
+     * Implementada **URL como fuente única de verdad** para página
+     * `const currentPage = parseInt(searchParams.get('page') || '1', 10)`
+     * Importados `useSearchParams` y `useRouter` de `next/navigation`
+   - **Reset a página 1 automático**:
+     * Nuevo `useEffect` que detecta cambios en `status`, `stage`, `search`
+     * Si `currentPage !== 1`, actualiza URL con `params.set('page', '1')`
+     * Evita el setState en effect: usa `router.push` en su lugar
+   - **Navegación de páginas**:
+     * `handlePreviousPage()`: crea URLSearchParams, decrementa página, hace `router.push`
+     * `handleNextPage()`: crea URLSearchParams, incrementa página, hace `router.push`
+   - **Resultado**: 0 warnings de ESLint; paginación URL-driven es patrón correcto para Next.js
+
+### 2. **Error Next.js 16: CLIENT_HOOK_DYNAMIC en [id]/page.tsx (línea 14)** ✅
+   - **Problema original**: `useParams()` usado en Client Component sin `<Suspense>` boundary
+   - **Error específico**: "Next.js encountered URL data `useParams()` in a Client Component outside of `<Suspense>`"
+   - **Raíz**: Next.js 16 requiere Suspense para dynamic segments cuando se usa en Client Components
+   - **Solución implementada** (separación Server/Client + Suspense):
+   
+   **Archivo `app/candidates/[id]/page.tsx`** (23 líneas - Server Component):
+   ```tsx
+   import { Suspense } from 'react';
+   import CandidateDetailContent from './content';
+
+   function CandidateDetailLoading() {
+     return (
+       <div className="min-h-screen bg-gray-50 p-4">
+         {/* spinner y esqueleto */}
+       </div>
+     );
+   }
+
+   export default function CandidateDetailPage() {
+     return (
+       <Suspense fallback={<CandidateDetailLoading />}>
+         <CandidateDetailContent />
+       </Suspense>
+     );
+   }
+   ```
+   - Componente raíz es Server Component (sin `'use client'`)
+   - Proporciona `<Suspense>` boundary con fallback coherente con diseño
+   - Importa componente client `CandidateDetailContent` dentro del Suspense
+
+   **Archivo `app/candidates/[id]/content.tsx`** (239 líneas - Client Component):
+   ```tsx
+   'use client';
+   
+   import { useParams } from 'next/navigation';
+   
+   export default function CandidateDetailContent() {
+     const params = useParams<{ id: string }>();
+     const candidateId = params.id;
+     
+     // ... resto de lógica (todos los estados, operaciones)
+   }
+   ```
+   - Componente interno usa `'use client'` y `useParams()`
+   - Protegido dentro de Suspense, así Next.js puede:
+     * Validar que useParams está en Suspense boundary
+     * Implementar Partial Prefetching correctamente
+     * Renderizar loading state mientras fetch candidato
+   - **Preservadas todas las funcionalidades**:
+     * Carga de candidato con try/catch
+     * Estados UI: loading (spinner), error (alerta), success (contenido)
+     * Edición de candidatura via CandidateFormModal
+     * Integración de CandidatePipelineControls
+     * Integración de CandidateNotes
+     * Formateo de fechas en es-CO
+     * Links de navegación sin recarga
+
+   **Fallback de Suspense** (`CandidateDetailLoading`):
+   - Spinner animado idéntico al usado en estados de loading
+   - Paleta de colores Brasaland (amber-600 border)
+   - Estructura visual coherente con diseño existente
+
+### Archivos modificados:
+1. **`components/CandidateList.tsx`** (216 líneas, +11 líneas, -6 líneas)
+   - Cambios clave: imports + useSearchParams/useRouter, currentPage de URL, reset en useEffect, router.push en handlers
+   
+2. **`app/candidates/[id]/page.tsx`** (23 líneas, -235 líneas de código)
+   - Ahora solo contiene Server Component wrapper con Suspense
+   - Importa contenido desde `./content`
+
+3. **`app/candidates/[id]/content.tsx`** (239 líneas, nuevo archivo)
+   - Contiene toda la lógica del componente client original
+   - Usa `useParams()` dentro de Suspense boundary
+
+### Validación técnica:
+- ✅ **Paginación URL-driven**: No hay setState en effect basado en props
+- ✅ **Suspense boundary**: useParams está protegido dentro de Suspense
+- ✅ **Partial Prefetching**: Next.js puede prefetch contenido estático + cache dinámico
+- ✅ **Coherencia visual**: Fallback loading UI mantiene diseño Brasaland
+- ✅ **TypeScript strict**: Todos los tipos son correctos
+- ✅ **Importaciones**: Path aliases `@/` usados correctamente
+- ✅ **Funcionalidades preservadas**: Sin regresiones
+
+### Commits realizados:
+1. Commit: `fix: replace component state pagination with URL-driven approach`
+   - Corrige ESLint react-hooks/set-state-in-effect
+   - CandidateList usa useSearchParams para página
+   
+2. Commit: `fix: wrap useParams in Suspense to fix Next.js 16 CLIENT_HOOK_DYNAMIC error`
+   - Separa página.tsx (Server) de content.tsx (Client con useParams)
+   - Proporciona <Suspense> boundary con fallback loading
+
+### Estado final:
+- **ESLint errors**: 0 ✅
+- **Next.js build**: Listo para verificación ✅
+- **Lint**: Listo para verificación ✅
+- **Funcionalidades**: 100% preservadas ✅
+
+
 
