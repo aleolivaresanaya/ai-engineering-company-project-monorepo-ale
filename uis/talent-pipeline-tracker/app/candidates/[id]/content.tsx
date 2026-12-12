@@ -45,18 +45,19 @@ export default function CandidateDetailContent() {
     setIsEditModalOpen(false);
   };
 
-  const handleRetry = () => {
+  const handleRetry = async () => {
     setUiState('loading');
     setError(null);
 
-    trackerApi.getRecordById(candidateId).then((fetchedCandidate) => {
+    try {
+      const fetchedCandidate = await trackerApi.getRecordById(candidateId);
       setCandidate(fetchedCandidate);
       setUiState('success');
-    }).catch((err) => {
+    } catch (err) {
       const errorMessage = err instanceof Error ? err.message : 'Error al cargar candidato';
       setError(errorMessage);
       setUiState('error');
-    });
+    }
   };
 
   const formatDate = (dateString: string) => {
@@ -67,6 +68,20 @@ export default function CandidateDetailContent() {
       day: 'numeric',
     });
   };
+
+  // Estado: Cargando
+  if (uiState === 'loading') {
+    return (
+      <div className="min-h-screen bg-gray-50 p-4">
+        <div className="max-w-4xl mx-auto">
+          <div className="mb-6 h-10 bg-gray-200 rounded w-24 animate-pulse"></div>
+          <div className="bg-white rounded-lg shadow p-8 flex justify-center">
+            <div className="animate-spin h-12 w-12 border-4 border-amber-600 border-t-transparent rounded-full"></div>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   // Estado: Error
   if (uiState === 'error' || !candidate) {
@@ -222,7 +237,15 @@ export default function CandidateDetailContent() {
 
         {/* Notes */}
         <div className="mt-6">
-          <CandidateNotes candidateId={candidateId} />
+          <CandidateNotes
+            candidateId={candidateId}
+            onNotesCountChange={(count) => {
+              setCandidate((prev) => (prev ? { ...prev, notes_count: count } : null));
+            }}
+            onCandidateUpdate={(updates) => {
+              setCandidate((prev) => (prev ? { ...prev, ...updates } : null));
+            }}
+          />
         </div>
 
         {/* Modal de edición */}

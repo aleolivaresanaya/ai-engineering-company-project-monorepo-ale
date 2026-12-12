@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { trackerApi } from '@/services';
 import { BRASALAND_POSITIONS } from '@/lib/brasaland-domain';
 import type { Candidate, CandidatePayload } from '@/types/candidate';
@@ -25,18 +25,52 @@ export function CandidateFormModal({
   mode = 'create',
 }: CandidateFormModalProps) {
   const [formData, setFormData] = useState<CandidatePayload>({
-    full_name: initialData?.full_name || '',
-    email: initialData?.email || '',
-    phone: initialData?.phone || '',
-    position: initialData?.position || '',
-    linkedin_url: initialData?.linkedin_url || null,
-    cv_url: initialData?.cv_url || null,
-    experience_years: initialData?.experience_years || 0,
+    full_name: '',
+    email: '',
+    phone: '',
+    position: '',
+    linkedin_url: null,
+    cv_url: null,
+    experience_years: 0,
   });
 
   const [loading, setLoading] = useState(false);
   const [errors, setErrors] = useState<FormErrors>({});
   const [apiError, setApiError] = useState<string | null>(null);
+  const [successMessage, setSuccessMessage] = useState<string | null>(null);
+
+  // Sincronizar datos iniciales cuando se abre el modal o cambian los datos
+  useEffect(() => {
+    if (!isOpen) {
+      return;
+    }
+
+    if (mode === 'edit' && initialData) {
+      setFormData({
+        full_name: initialData.full_name,
+        email: initialData.email,
+        phone: initialData.phone,
+        position: initialData.position,
+        linkedin_url: initialData.linkedin_url,
+        cv_url: initialData.cv_url,
+        experience_years: initialData.experience_years,
+      });
+    } else {
+      setFormData({
+        full_name: '',
+        email: '',
+        phone: '',
+        position: '',
+        linkedin_url: null,
+        cv_url: null,
+        experience_years: 0,
+      });
+    }
+
+    setErrors({});
+    setApiError(null);
+    setSuccessMessage(null);
+  }, [isOpen, initialData, mode]);
 
   const validateForm = (): boolean => {
     const newErrors: FormErrors = {};
@@ -96,6 +130,7 @@ export function CandidateFormModal({
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setApiError(null);
+    setSuccessMessage(null);
 
     if (!validateForm()) {
       return;
@@ -108,16 +143,20 @@ export function CandidateFormModal({
 
       if (mode === 'edit' && initialData) {
         candidate = await trackerApi.updateRecord(initialData.id, formData);
+        setSuccessMessage('Candidatura actualizada correctamente');
       } else {
         candidate = await trackerApi.createRecord(formData);
+        setSuccessMessage('Candidatura creada correctamente');
       }
 
       onSuccess(candidate);
-      handleClose();
+
+      setTimeout(() => {
+        handleClose();
+      }, 2000);
     } catch (error) {
       const errorMessage = error instanceof Error ? error.message : 'Error desconocido';
       setApiError(errorMessage);
-    } finally {
       setLoading(false);
     }
   };
@@ -134,6 +173,7 @@ export function CandidateFormModal({
     });
     setErrors({});
     setApiError(null);
+    setSuccessMessage(null);
     onClose();
   };
 
@@ -158,6 +198,13 @@ export function CandidateFormModal({
 
         {/* Form */}
         <form onSubmit={handleSubmit} className="p-6 space-y-4">
+          {/* Success Alert */}
+          {successMessage && (
+            <div className="bg-green-50 border border-green-200 text-green-700 px-4 py-3 rounded-lg">
+              <p className="font-semibold">✓ {successMessage}</p>
+            </div>
+          )}
+
           {/* Error Alert */}
           {apiError && (
             <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-lg">
@@ -313,27 +360,27 @@ export function CandidateFormModal({
             <button
               type="button"
               onClick={handleClose}
-              className="flex-1 px-4 py-2 border border-gray-300 rounded-md text-gray-700 hover:bg-gray-50 font-medium transition-colors"
+              disabled={loading || successMessage !== null}
+              className="flex-1 px-4 py-2 border border-gray-300 rounded-md text-gray-700 hover:bg-gray-50 font-medium transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
             >
               Cancelar
             </button>
             <button
               type="submit"
-              disabled={loading}
-              className="flex-1 px-4 py-2 bg-gradient-to-r from-amber-600 to-orange-600 text-white rounded-md hover:from-amber-700 hover:to-orange-700 font-medium transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+              disabled={loading || successMessage !== null}
+              className="flex-1 px-4 py-2 bg-gradient-to-r from-amber-600 to-orange-600 text-white rounded-md hover:from-amber-700 hover:to-orange-700 font-medium transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
             >
               {loading ? (
-                <span className="flex items-center justify-center">
-                  <svg className="animate-spin -ml-1 mr-3 h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
-                    <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
-                    <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
-                  </svg>
+                <>
+                  <div className="animate-spin h-4 w-4 border-2 border-white border-t-transparent rounded-full"></div>
                   Guardando...
-                </span>
-              ) : mode === 'edit' ? (
-                'Actualizar'
+                </>
+              ) : successMessage ? (
+                <>
+                  <span>✓ Guardado</span>
+                </>
               ) : (
-                'Crear Candidatura'
+                'Guardar'
               )}
             </button>
           </div>

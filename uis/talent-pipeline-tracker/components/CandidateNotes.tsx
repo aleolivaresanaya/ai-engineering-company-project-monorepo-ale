@@ -2,15 +2,21 @@
 
 import { useState, useEffect } from 'react';
 import { trackerApi } from '@/services';
-import type { CandidateNote } from '@/types/candidate';
+import type { CandidateNote, Candidate } from '@/types/candidate';
 
 interface CandidateNotesProps {
   candidateId: string;
+  onNotesCountChange?: (count: number) => void;
+  onCandidateUpdate?: (updatedCandidate: Partial<Candidate>) => void;
 }
 
 type UIState = 'loading' | 'error' | 'success';
 
-export function CandidateNotes({ candidateId }: CandidateNotesProps) {
+export function CandidateNotes({
+  candidateId,
+  onNotesCountChange,
+  onCandidateUpdate,
+}: CandidateNotesProps) {
   const [notes, setNotes] = useState<CandidateNote[]>([]);
   const [uiState, setUiState] = useState<UIState>('loading');
   const [error, setError] = useState<string | null>(null);
@@ -35,6 +41,7 @@ export function CandidateNotes({ candidateId }: CandidateNotesProps) {
         );
         setNotes(sortedNotes);
         setUiState('success');
+        onNotesCountChange?.(sortedNotes.length);
       } catch (err) {
         const errorMessage = err instanceof Error ? err.message : 'Error al cargar notas';
         setError(errorMessage);
@@ -43,7 +50,7 @@ export function CandidateNotes({ candidateId }: CandidateNotesProps) {
     };
 
     loadNotes();
-  }, [candidateId]);
+  }, [candidateId, onNotesCountChange]);
 
   const handleRetry = async () => {
     setUiState('loading');
@@ -77,8 +84,11 @@ export function CandidateNotes({ candidateId }: CandidateNotesProps) {
     try {
       const newNote = await trackerApi.addRecordNote(candidateId, noteContent.trim());
       // Agregar al inicio de la lista (más reciente)
-      setNotes((prev) => [newNote, ...prev]);
+      const updatedNotes = [newNote, ...notes];
+      setNotes(updatedNotes);
       setNoteContent('');
+      onNotesCountChange?.(updatedNotes.length);
+      onCandidateUpdate?.({ notes_count: updatedNotes.length });
     } catch (err) {
       const errorMessage = err instanceof Error ? err.message : 'Error al agregar nota';
       setAddError(errorMessage);
@@ -96,7 +106,10 @@ export function CandidateNotes({ candidateId }: CandidateNotesProps) {
 
     try {
       await trackerApi.deleteRecordNote(candidateId, noteId);
-      setNotes((prev) => prev.filter((note) => note.id !== noteId));
+      const updatedNotes = notes.filter((note) => note.id !== noteId);
+      setNotes(updatedNotes);
+      onNotesCountChange?.(updatedNotes.length);
+      onCandidateUpdate?.({ notes_count: updatedNotes.length });
     } catch (err) {
       const errorMessage = err instanceof Error ? err.message : 'Error al eliminar nota';
       setError(errorMessage);

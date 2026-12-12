@@ -40,7 +40,7 @@ export function CandidatePipelineControls({
 
     try {
       const updated = await trackerApi.patchRecord(candidateId, { status: newStatus });
-      setStatus(newStatus);
+      setStatus(updated.status);
       setSuccessMessage('Estado actualizado correctamente');
       onUpdated?.(updated);
       setTimeout(() => setSuccessMessage(null), 3000);
@@ -62,7 +62,7 @@ export function CandidatePipelineControls({
 
     try {
       const updated = await trackerApi.patchRecord(candidateId, { stage: newStage });
-      setStage(newStage);
+      setStage(updated.stage);
       setSuccessMessage('Etapa actualizada correctamente');
       onUpdated?.(updated);
       setTimeout(() => setSuccessMessage(null), 3000);
