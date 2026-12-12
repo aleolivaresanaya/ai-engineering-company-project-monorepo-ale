@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import { trackerApi } from '@/services';
 import type { CandidateNote, Candidate } from '@/types/candidate';
 
@@ -24,10 +24,15 @@ export function CandidateNotes({
   const [noteContent, setNoteContent] = useState('');
   const [addingNote, setAddingNote] = useState(false);
   const [addError, setAddError] = useState<string | null>(null);
+  const [addSuccess, setAddSuccess] = useState<string | null>(null);
 
   const [deletingNoteId, setDeletingNoteId] = useState<string | null>(null);
+  const [deleteSuccess, setDeleteSuccess] = useState<string | null>(null);
 
-  // Cargar notas al montar
+  // Track last loaded notes count to avoid redundant callbacks
+  const lastNotesCountRef = useRef<number>(0);
+
+  // Cargar notas al montar o cuando cambia candidateId
   useEffect(() => {
     const loadNotes = async () => {
       setUiState('loading');
@@ -41,7 +46,12 @@ export function CandidateNotes({
         );
         setNotes(sortedNotes);
         setUiState('success');
-        onNotesCountChange?.(sortedNotes.length);
+
+        // Only call callback if count changed
+        if (lastNotesCountRef.current !== sortedNotes.length) {
+          lastNotesCountRef.current = sortedNotes.length;
+          onNotesCountChange?.(sortedNotes.length);
+        }
       } catch (err) {
         const errorMessage = err instanceof Error ? err.message : 'Error al cargar notas';
         setError(errorMessage);
@@ -52,7 +62,7 @@ export function CandidateNotes({
     loadNotes();
   }, [candidateId, onNotesCountChange]);
 
-  const handleRetry = async () => {
+  const handleRetry = useCallback(async () => {
     setUiState('loading');
     setError(null);
 
@@ -68,75 +78,100 @@ export function CandidateNotes({
       setError(errorMessage);
       setUiState('error');
     }
-  };
+  }, [candidateId]);
 
-  const handleAddNote = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setAddError(null);
+  const handleAddNote = useCallback(
+    async (e: React.FormEvent) => {
+      e.preventDefault();
+      setAddError(null);
+      setAddSuccess(null);
 
-    if (!noteContent.trim()) {
-      setAddError('La nota no puede estar vacía');
-      return;
-    }
+      if (!noteContent.trim()) {
+        setAddError('La nota no puede estar vacía');
+        return;
+      }
 
-    setAddingNote(true);
+      setAddingNote(true);
 
-    try {
-      const newNote = await trackerApi.addRecordNote(candidateId, noteContent.trim());
-      // Agregar al inicio de la lista (más reciente)
-      const updatedNotes = [newNote, ...notes];
-      setNotes(updatedNotes);
-      setNoteContent('');
-      onNotesCountChange?.(updatedNotes.length);
-      onCandidateUpdate?.({ notes_count: updatedNotes.length });
-    } catch (err) {
-      const errorMessage = err instanceof Error ? err.message : 'Error al agregar nota';
-      setAddError(errorMessage);
-    } finally {
-      setAddingNote(false);
-    }
-  };
+      try {
+        const newNote = await trackerApi.addRecordNote(candidateId, noteContent.trim());
+        // Agregar al inicio de la lista (más reciente)
+        const updatedNotes = [newNote, ...notes];
+        setNotes(updatedNotes);
+        setNoteContent('');
+        setAddSuccess('Nota agregada correctamente');
 
-  const handleDeleteNote = async (noteId: string) => {
-    if (!confirm('¿Estás seguro de que deseas eliminar esta nota?')) {
-      return;
-    }
+        // Update count only if changed
+        if (lastNotesCountRef.current !== updatedNotes.length) {
+          lastNotesCountRef.current = updatedNotes.length;
+          onNotesCountChange?.(updatedNotes.length);
+          onCandidateUpdate?.({ notes_count: updatedNotes.length });
+        }
 
-    setDeletingNoteId(noteId);
+        // Hide success message after 3 seconds
+        setTimeout(() => setAddSuccess(null), 3000);
+      } catch (err) {
+        const errorMessage = err instanceof Error ? err.message : 'Error al agregar nota';
+        setAddError(errorMessage);
+      } finally {
+        setAddingNote(false);
+      }
+    },
+    [candidateId, notes, onNotesCountChange, onCandidateUpdate]
+  );
 
-    try {
-      await trackerApi.deleteRecordNote(candidateId, noteId);
-      const updatedNotes = notes.filter((note) => note.id !== noteId);
-      setNotes(updatedNotes);
-      onNotesCountChange?.(updatedNotes.length);
-      onCandidateUpdate?.({ notes_count: updatedNotes.length });
-    } catch (err) {
-      const errorMessage = err instanceof Error ? err.message : 'Error al eliminar nota';
-      setError(errorMessage);
-      setTimeout(() => setError(null), 5000);
-    } finally {
-      setDeletingNoteId(null);
-    }
-  };
+  const handleDeleteNote = useCallback(
+    async (noteId: string) => {
+      if (!confirm('¿Estás seguro de que deseas eliminar esta nota?')) {
+        return;
+      }
 
-  const handleRetryLoadNotes = () => {
+      setDeletingNoteId(noteId);
+      setDeleteSuccess(null);
+
+      try {
+        await trackerApi.deleteRecordNote(candidateId, noteId);
+        const updatedNotes = notes.filter((note) => note.id !== noteId);
+        setNotes(updatedNotes);
+        setDeleteSuccess('Nota eliminada correctamente');
+
+        // Update count only if changed
+        if (lastNotesCountRef.current !== updatedNotes.length) {
+          lastNotesCountRef.current = updatedNotes.length;
+          onNotesCountChange?.(updatedNotes.length);
+          onCandidateUpdate?.({ notes_count: updatedNotes.length });
+        }
+
+        // Hide success message after 3 seconds
+        setTimeout(() => setDeleteSuccess(null), 3000);
+      } catch (err) {
+        const errorMessage = err instanceof Error ? err.message : 'Error al eliminar nota';
+        setError(errorMessage);
+        setTimeout(() => setError(null), 5000);
+      } finally {
+        setDeletingNoteId(null);
+      }
+    },
+    [candidateId, notes, onNotesCountChange, onCandidateUpdate]
+  );
+
+  const handleRetryLoadNotes = useCallback(async () => {
     setUiState('loading');
     setError(null);
 
-    trackerApi.getRecordNotes(candidateId)
-      .then((fetchedNotes) => {
-        const sortedNotes = fetchedNotes.sort(
-          (a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime()
-        );
-        setNotes(sortedNotes);
-        setUiState('success');
-      })
-      .catch((err) => {
-        const errorMessage = err instanceof Error ? err.message : 'Error al cargar notas';
-        setError(errorMessage);
-        setUiState('error');
-      });
-  };
+    try {
+      const fetchedNotes = await trackerApi.getRecordNotes(candidateId);
+      const sortedNotes = fetchedNotes.sort(
+        (a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime()
+      );
+      setNotes(sortedNotes);
+      setUiState('success');
+    } catch (err) {
+      const errorMessage = err instanceof Error ? err.message : 'Error al cargar notas';
+      setError(errorMessage);
+      setUiState('error');
+    }
+  }, [candidateId]);
 
   const formatDate = (dateString: string) => {
     const date = new Date(dateString);
@@ -166,6 +201,12 @@ export function CandidateNotes({
           </div>
         )}
 
+        {deleteSuccess && (
+          <div className="mb-4 bg-green-50 border border-green-200 text-green-700 px-4 py-3 rounded-lg">
+            <p className="text-sm">✓ {deleteSuccess}</p>
+          </div>
+        )}
+
         {/* Formulario de agregar nota */}
         <form onSubmit={handleAddNote} className="mb-6 p-4 bg-gray-50 rounded-lg border border-gray-200">
           {addError && (
@@ -173,6 +214,13 @@ export function CandidateNotes({
               {addError}
             </div>
           )}
+
+          {addSuccess && (
+            <div className="mb-3 bg-green-50 border border-green-200 text-green-700 px-3 py-2 rounded text-sm">
+              ✓ {addSuccess}
+            </div>
+          )}
+
           <label htmlFor="note-input" className="block text-sm font-medium text-gray-700 mb-2">
             Agregar una nota
           </label>

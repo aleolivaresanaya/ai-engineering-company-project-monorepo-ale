@@ -1,10 +1,10 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { trackerApi } from '@/services';
-import { CandidatePipelineControls, CandidateNotes, CandidateFormModal } from '@/components';
+import { CandidatePipelineControls, CandidateNotes, CandidateFormModal, Toast } from '@/components';
 import { getStatusColor, getStatusLabel, getStageColor, getStageLabel } from '@/lib/brasaland-domain';
 import type { Candidate } from '@/types/candidate';
 
@@ -17,6 +17,7 @@ export default function CandidateDetailContent() {
   const [candidate, setCandidate] = useState<Candidate | null>(null);
   const [uiState, setUiState] = useState<UIState>('loading');
   const [error, setError] = useState<string | null>(null);
+  const [toast, setToast] = useState<{ message: string; type: 'success' | 'error' } | null>(null);
 
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
 
@@ -40,12 +41,16 @@ export default function CandidateDetailContent() {
     loadCandidate();
   }, [candidateId]);
 
-  const handleEditSuccess = (updatedCandidate: Candidate) => {
+  const handleEditSuccess = useCallback((updatedCandidate: Candidate) => {
     setCandidate(updatedCandidate);
     setIsEditModalOpen(false);
-  };
+    setToast({ message: 'Candidatura actualizada correctamente', type: 'success' });
 
-  const handleRetry = async () => {
+    // Hide toast after 4 seconds
+    setTimeout(() => setToast(null), 4000);
+  }, []);
+
+  const handleRetry = useCallback(async () => {
     setUiState('loading');
     setError(null);
 
@@ -58,7 +63,7 @@ export default function CandidateDetailContent() {
       setError(errorMessage);
       setUiState('error');
     }
-  };
+  }, [candidateId]);
 
   const formatDate = (dateString: string) => {
     const date = new Date(dateString);
@@ -239,12 +244,12 @@ export default function CandidateDetailContent() {
         <div className="mt-6">
           <CandidateNotes
             candidateId={candidateId}
-            onNotesCountChange={(count) => {
+            onNotesCountChange={useCallback((count: number) => {
               setCandidate((prev) => (prev ? { ...prev, notes_count: count } : null));
-            }}
-            onCandidateUpdate={(updates) => {
+            }, [])}
+            onCandidateUpdate={useCallback((updates) => {
               setCandidate((prev) => (prev ? { ...prev, ...updates } : null));
-            }}
+            }, [])}
           />
         </div>
 
@@ -255,6 +260,13 @@ export default function CandidateDetailContent() {
           onSuccess={handleEditSuccess}
           initialData={candidate}
           mode="edit"
+        />
+
+        {/* Toast */}
+        <Toast
+          message={toast?.message || ''}
+          type={toast?.type || 'success'}
+          isVisible={toast !== null}
         />
       </div>
     </div>

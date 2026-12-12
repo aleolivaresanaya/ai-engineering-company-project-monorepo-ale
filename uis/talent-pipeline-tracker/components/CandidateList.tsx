@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef, useCallback } from 'react';
 import { useSearchParams, useRouter } from 'next/navigation';
 import { trackerApi } from '@/services';
 import { CandidateCard } from './CandidateCard';
@@ -81,25 +81,26 @@ export function CandidateList({
     fetchRecords();
   }, [status, stage, search, currentPage]);
 
-  const handleRetry = () => {
+  const handleRetry = useCallback(async () => {
     setState('loading');
     setError(null);
 
-    trackerApi.getRecords({
-      status: status || undefined,
-      stage: stage || undefined,
-      search: search || undefined,
-      page: currentPage,
-      limit: pageSize,
-    }).then((result) => {
+    try {
+      const result = await trackerApi.getRecords({
+        status: status || undefined,
+        stage: stage || undefined,
+        search: search || undefined,
+        page: currentPage,
+        limit: pageSize,
+      });
       setData(result);
       setState('success');
-    }).catch((err) => {
+    } catch (err) {
       const errorMessage = err instanceof Error ? err.message : 'Error desconocido';
       setError(errorMessage);
       setState('error');
-    });
-  };
+    }
+  }, [status, stage, search, currentPage]);
 
   const handlePreviousPage = () => {
     if (currentPage > 1) {
