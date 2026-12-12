@@ -22,18 +22,21 @@ export function CandidateFilters() {
   // Debounce search
   useEffect(() => {
     const timer = setTimeout(() => {
-      const params = new URLSearchParams(searchParams);
-      if (searchInput) {
-        params.set('search', searchInput);
-      } else {
-        params.delete('search');
+      // Only navigate if search input changed from current search param
+      if (searchInput !== currentSearch) {
+        const params = new URLSearchParams(searchParams);
+        if (searchInput) {
+          params.set('search', searchInput);
+        } else {
+          params.delete('search');
+        }
+        params.delete('page'); // Reset to page 1 on filter change
+        router.push(`${pathname}?${params.toString()}`);
       }
-      params.delete('page'); // Reset to page 1 on filter change
-      router.push(`${pathname}?${params.toString()}`);
     }, 300);
 
     return () => clearTimeout(timer);
-  }, [searchInput, router, pathname, searchParams]);
+  }, [searchInput, currentSearch, router, pathname, searchParams]);
 
   const handleStatusChange = (value: string) => {
     const params = new URLSearchParams(searchParams);

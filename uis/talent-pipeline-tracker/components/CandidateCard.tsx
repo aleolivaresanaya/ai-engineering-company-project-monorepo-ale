@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import type { Candidate } from '@/types/candidate';
 import {
   getStatusLabel,
@@ -57,7 +58,7 @@ export function CandidateCard({ candidate }: CandidateCardProps) {
         </div>
       </div>
 
-      <div className="flex gap-2 text-xs">
+      <div className="flex gap-2 text-xs mb-4">
         {candidate.linkedin_url && (
           <a
             href={candidate.linkedin_url}
@@ -84,6 +85,13 @@ export function CandidateCard({ candidate }: CandidateCardProps) {
           </span>
         )}
       </div>
+
+      <Link
+        href={`/candidates/${candidate.id}`}
+        className="inline-block px-3 py-2 bg-amber-600 hover:bg-amber-700 text-white text-sm font-medium rounded transition-colors"
+      >
+        Ver candidatura
+      </Link>
     </div>
   );
 }

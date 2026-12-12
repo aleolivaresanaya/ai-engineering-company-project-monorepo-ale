@@ -1,6 +1,5 @@
 'use client';
 
-import Link from 'next/link';
 import { useState, useEffect, useRef } from 'react';
 import { useSearchParams, useRouter } from 'next/navigation';
 import { trackerApi } from '@/services';
@@ -202,13 +201,7 @@ export function CandidateList({
       {/* Candidates Grid */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
         {data.data.map((candidate) => (
-          <Link
-            key={candidate.id}
-            href={`/candidates/${candidate.id}`}
-            className="hover:shadow-lg transition-shadow"
-          >
-            <CandidateCard candidate={candidate} />
-          </Link>
+          <CandidateCard key={candidate.id} candidate={candidate} />
         ))}
       </div>
 
