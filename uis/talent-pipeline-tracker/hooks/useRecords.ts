@@ -53,7 +53,7 @@ interface UseRecordState {
   error: Error | null;
 }
 
-export function useRecord(id?: string) {
+export function useRecord() {
   const [state, setState] = useState<UseRecordState>({
     data: null,
     loading: false,

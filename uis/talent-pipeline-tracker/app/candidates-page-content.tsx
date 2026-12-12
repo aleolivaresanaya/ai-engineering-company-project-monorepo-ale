@@ -1,9 +1,8 @@
 'use client';
 
 import { useSearchParams } from 'next/navigation';
-import { useState, useCallback } from 'react';
+import { useState } from 'react';
 import { Navbar, CandidateFilters, CandidateFormModal, CandidateList } from '@/components';
-import type { Candidate } from '@/types/candidate';
 
 export function CandidatesPageContent() {
   const searchParams = useSearchParams();
@@ -14,11 +13,7 @@ export function CandidatesPageContent() {
   const stage = searchParams.get('stage') || undefined;
   const search = searchParams.get('search') || undefined;
 
-  const handleFilterChange = useCallback(() => {
-    // The CandidateList will automatically re-fetch due to dependency changes
-  }, []);
-
-  const handleFormSuccess = (candidate: Candidate) => {
+  const handleFormSuccess = () => {
     setIsFormOpen(false);
     setRefreshKey((prev) => prev + 1);
   };
@@ -28,14 +23,13 @@ export function CandidatesPageContent() {
       <Navbar onNewCandidateClick={() => setIsFormOpen(true)} />
 
       <div className="max-w-7xl mx-auto px-4 py-8 space-y-6">
-        <CandidateFilters onFiltersChange={handleFilterChange} />
+        <CandidateFilters onFiltersChange={() => {}} />
 
         <CandidateList
           key={refreshKey}
           status={status}
           stage={stage}
           search={search}
-          onCandidateCreated={handleFormSuccess}
         />
       </div>
 

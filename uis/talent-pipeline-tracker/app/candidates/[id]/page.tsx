@@ -4,7 +4,7 @@ import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { trackerApi } from '@/services';
 import { CandidatePipelineControls, CandidateNotes, CandidateFormModal } from '@/components';
-import { getStatusLabel, getStatusColor, getStageLabel, getStageColor } from '@/lib/brasaland-domain';
+import { getStatusColor, getStatusLabel, getStageColor, getStageLabel } from '@/lib/brasaland-domain';
 import type { Candidate } from '@/types/candidate';
 
 interface CandidateDetailPageProps {
@@ -24,27 +24,41 @@ export default function CandidateDetailPage({ params }: CandidateDetailPageProps
 
   // Cargar datos del candidato
   useEffect(() => {
+    const loadCandidate = async () => {
+      setUiState('loading');
+      setError(null);
+
+      try {
+        const fetchedCandidate = await trackerApi.getRecordById(candidateId);
+        setCandidate(fetchedCandidate);
+        setUiState('success');
+      } catch (err) {
+        const errorMessage = err instanceof Error ? err.message : 'Error al cargar candidato';
+        setError(errorMessage);
+        setUiState('error');
+      }
+    };
+
     loadCandidate();
   }, [candidateId]);
-
-  const loadCandidate = async () => {
-    setUiState('loading');
-    setError(null);
-
-    try {
-      const fetchedCandidate = await trackerApi.getRecordById(candidateId);
-      setCandidate(fetchedCandidate);
-      setUiState('success');
-    } catch (err) {
-      const errorMessage = err instanceof Error ? err.message : 'Error al cargar candidato';
-      setError(errorMessage);
-      setUiState('error');
-    }
-  };
 
   const handleEditSuccess = (updatedCandidate: Candidate) => {
     setCandidate(updatedCandidate);
     setIsEditModalOpen(false);
+  };
+
+  const handleRetry = () => {
+    setUiState('loading');
+    setError(null);
+
+    trackerApi.getRecordById(candidateId).then((fetchedCandidate) => {
+      setCandidate(fetchedCandidate);
+      setUiState('success');
+    }).catch((err) => {
+      const errorMessage = err instanceof Error ? err.message : 'Error al cargar candidato';
+      setError(errorMessage);
+      setUiState('error');
+    });
   };
 
   const formatDate = (dateString: string) => {
@@ -91,7 +105,7 @@ export default function CandidateDetailPage({ params }: CandidateDetailPageProps
               <p className="font-semibold mb-2">Error al cargar candidatura</p>
               <p className="text-sm mb-4">{error || 'No se pudo cargar el candidato'}</p>
               <button
-                onClick={loadCandidate}
+                onClick={handleRetry}
                 className="px-4 py-2 bg-red-600 text-white rounded-md hover:bg-red-700 transition-colors text-sm font-medium"
               >
                 Reintentar

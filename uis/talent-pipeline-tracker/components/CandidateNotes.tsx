@@ -23,16 +23,34 @@ export function CandidateNotes({ candidateId }: CandidateNotesProps) {
 
   // Cargar notas al montar
   useEffect(() => {
+    const loadNotes = async () => {
+      setUiState('loading');
+      setError(null);
+
+      try {
+        const fetchedNotes = await trackerApi.getRecordNotes(candidateId);
+        // Ordenar cronológicamente (más recientes primero)
+        const sortedNotes = fetchedNotes.sort(
+          (a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime()
+        );
+        setNotes(sortedNotes);
+        setUiState('success');
+      } catch (err) {
+        const errorMessage = err instanceof Error ? err.message : 'Error al cargar notas';
+        setError(errorMessage);
+        setUiState('error');
+      }
+    };
+
     loadNotes();
   }, [candidateId]);
 
-  const loadNotes = async () => {
+  const handleRetry = async () => {
     setUiState('loading');
     setError(null);
 
     try {
       const fetchedNotes = await trackerApi.getRecordNotes(candidateId);
-      // Ordenar cronológicamente (más recientes primero)
       const sortedNotes = fetchedNotes.sort(
         (a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime()
       );
@@ -88,6 +106,25 @@ export function CandidateNotes({ candidateId }: CandidateNotesProps) {
     }
   };
 
+  const handleRetryLoadNotes = () => {
+    setUiState('loading');
+    setError(null);
+
+    trackerApi.getRecordNotes(candidateId)
+      .then((fetchedNotes) => {
+        const sortedNotes = fetchedNotes.sort(
+          (a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime()
+        );
+        setNotes(sortedNotes);
+        setUiState('success');
+      })
+      .catch((err) => {
+        const errorMessage = err instanceof Error ? err.message : 'Error al cargar notas';
+        setError(errorMessage);
+        setUiState('error');
+      });
+  };
+
   const formatDate = (dateString: string) => {
     const date = new Date(dateString);
     return date.toLocaleDateString('es-CO', {
@@ -108,7 +145,7 @@ export function CandidateNotes({ candidateId }: CandidateNotesProps) {
           <div className="mb-4 bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-lg">
             <p className="text-sm">{error}</p>
             <button
-              onClick={loadNotes}
+              onClick={handleRetryLoadNotes}
               className="text-sm font-medium underline mt-2 hover:no-underline"
             >
               Reintentar
@@ -166,7 +203,7 @@ export function CandidateNotes({ candidateId }: CandidateNotesProps) {
           <div className="text-center py-8">
             <p className="text-gray-600 mb-3">Error al cargar las notas</p>
             <button
-              onClick={loadNotes}
+              onClick={handleRetry}
               className="px-4 py-2 bg-amber-600 text-white rounded-md hover:bg-amber-700 transition-colors"
             >
               Reintentar

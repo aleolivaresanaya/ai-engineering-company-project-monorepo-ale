@@ -1,7 +1,7 @@
 'use client';
 
 import { useRouter, useSearchParams, usePathname } from 'next/navigation';
-import { useCallback, useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { STATUS_LABELS, STAGE_LABELS } from '@/lib/brasaland-domain';
 import type { CandidateStatus, CandidateStage } from '@/types/candidate';
 

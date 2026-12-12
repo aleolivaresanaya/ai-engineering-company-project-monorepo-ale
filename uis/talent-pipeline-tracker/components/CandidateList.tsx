@@ -1,17 +1,15 @@
 'use client';
 
 import Link from 'next/link';
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect } from 'react';
 import { trackerApi } from '@/services';
 import { CandidateCard } from './CandidateCard';
-import { getStatusLabel, getStatusColor, getStageLabel, getStageColor } from '@/lib/brasaland-domain';
-import type { Candidate, RecordsListResponse } from '@/types/candidate';
+import type { RecordsListResponse } from '@/types/candidate';
 
 interface CandidateListProps {
   status?: string;
   stage?: string;
   search?: string;
-  onCandidateCreated?: (candidate: Candidate) => void;
 }
 
 type LoadingState = 'idle' | 'loading' | 'error' | 'success';
@@ -20,45 +18,55 @@ export function CandidateList({
   status,
   stage,
   search,
-  onCandidateCreated,
 }: CandidateListProps) {
   const [state, setState] = useState<LoadingState>('loading');
   const [data, setData] = useState<RecordsListResponse | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [currentPage, setCurrentPage] = useState(1);
   const pageSize = 10;
 
-  const fetchRecords = useCallback(async () => {
+  useEffect(() => {
+    const fetchRecords = async () => {
+      setState('loading');
+      setError(null);
+
+      try {
+        const result = await trackerApi.getRecords({
+          status: status || undefined,
+          stage: stage || undefined,
+          search: search || undefined,
+          page: 1,
+          limit: pageSize,
+        });
+        setData(result);
+        setState('success');
+      } catch (err) {
+        const errorMessage = err instanceof Error ? err.message : 'Error desconocido';
+        setError(errorMessage);
+        setState('error');
+      }
+    };
+
+    fetchRecords();
+  }, [status, stage, search]);
+
+  const handleRetry = () => {
     setState('loading');
     setError(null);
 
-    try {
-      const result = await trackerApi.getRecords({
-        status: status || undefined,
-        stage: stage || undefined,
-        search: search || undefined,
-        page: currentPage,
-        limit: pageSize,
-      });
+    trackerApi.getRecords({
+      status: status || undefined,
+      stage: stage || undefined,
+      search: search || undefined,
+      page: 1,
+      limit: pageSize,
+    }).then((result) => {
       setData(result);
       setState('success');
-    } catch (err) {
+    }).catch((err) => {
       const errorMessage = err instanceof Error ? err.message : 'Error desconocido';
       setError(errorMessage);
       setState('error');
-    }
-  }, [status, stage, search, currentPage]);
-
-  useEffect(() => {
-    setCurrentPage(1); // Reset to page 1 when filters change
-  }, [status, stage, search]);
-
-  useEffect(() => {
-    fetchRecords();
-  }, [fetchRecords]);
-
-  const handleRetry = () => {
-    fetchRecords();
+    });
   };
 
   if (state === 'loading') {
@@ -128,9 +136,6 @@ export function CandidateList({
     );
   }
 
-  const hasNextPage = currentPage * pageSize < data.total;
-  const hasPrevPage = currentPage > 1;
-
   return (
     <div className="space-y-6">
       {/* Results Summary */}
@@ -155,31 +160,6 @@ export function CandidateList({
           </Link>
         ))}
       </div>
-
-      {/* Pagination */}
-      {data.total > pageSize && (
-        <div className="flex items-center justify-between bg-white rounded-lg shadow p-4">
-          <div className="text-sm text-gray-600">
-            Página {currentPage} de {Math.ceil(data.total / pageSize)}
-          </div>
-          <div className="flex gap-2">
-            <button
-              onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
-              disabled={!hasPrevPage}
-              className="px-4 py-2 border border-gray-300 rounded-md text-gray-700 hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed transition-colors font-medium"
-            >
-              Anterior
-            </button>
-            <button
-              onClick={() => setCurrentPage((p) => p + 1)}
-              disabled={!hasNextPage}
-              className="px-4 py-2 border border-gray-300 rounded-md text-gray-700 hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed transition-colors font-medium"
-            >
-              Siguiente
-            </button>
-          </div>
-        </div>
-      )}
     </div>
   );
 }
