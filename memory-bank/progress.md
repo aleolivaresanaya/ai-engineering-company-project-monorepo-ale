@@ -130,3 +130,89 @@
 - Sintaxis TypeScript validada
 - 1 commit realizado con mensaje descriptivo
 
+## Sesión 2026-12-12 (Talent Pipeline Tracker - Página de Detalle de Candidatura - Fase 3)
+
+- Completada la **página de detalle de candidatura** (`/candidates/[id]`), última fase de UI principal:
+
+### Componentes creados:
+1. **`components/CandidatePipelineControls.tsx`**: Controles interactivos de estado/etapa (159 líneas)
+   - Recibe `candidateId`, `initialStatus`, `initialStage`, y callback opcional `onUpdated`
+   - Dos selectores (estado y etapa) con cambios via `PATCH /records/:id`
+   - Estados de carga por campo (separados)
+   - Mensajes de éxito/error con auto-dismiss (3s éxito, 5s error)
+   - Badges con colores del dominio (brasaland-domain.ts)
+   - Spinner animado mientras actualiza
+   - Sin recargas de página
+
+2. **`components/CandidateNotes.tsx`**: Gestor de notas internas (192 líneas)
+   - Recibe solo `candidateId`, estado local independiente
+   - Carga notas en mount via `useEffect` y `GET /records/:id`
+   - Tres estados UI bien diferenciados:
+     * Loading: spinner centrado
+     * Error: alerta con botón "Reintentar"
+     * Success: listado cronológico (más recientes primero) o "Sin notas"
+   - Formulario validado para agregar notas (no permite vacías)
+   - Llama `POST /records/:id/notes` para agregar
+   - Botón "Eliminar" en cada nota con confirmación
+   - Llama `DELETE /records/:id/notes/:note_id` para eliminar
+   - Timestamps formateados en español (es-CO)
+   - Feedback de carga/error claro para cada acción
+
+3. **`app/candidates/[id]/page.tsx`**: Página de detalle completa (220 líneas)
+   - 'use client' directive para acceder a candidato y estado local
+   - Carga candidato via `getRecordById` en useEffect
+   - Tres estados UI: loading (spinner), error (alerta + reintentar), success (contenido)
+   - Muestra todos los campos:
+     * Nombre completo, email (clickable mailto), teléfono (clickable tel)
+     * Puesto, años de experiencia, LinkedIn (si existe), CV (si existe)
+     * Estado y etapa con badges de color
+     * Fecha de aplicación formateada (es-CO)
+     * Total de notas
+   - Integración de `CandidatePipelineControls` con callback para actualizar vista
+   - Integración de `CandidateNotes` para gestión de notas
+   - Integración de `CandidateFormModal` en modo edit con `mode="edit"`
+   - Botón "Editar candidatura" que abre modal precargado
+   - Link "← Volver al pipeline" para navegación sin recarga
+   - Grid responsivo de información (1 col mobile, 2 cols desktop)
+
+### Archivos modificados:
+1. **`components/index.ts`**: Agregadas exportaciones para `CandidatePipelineControls` y `CandidateNotes`
+2. **`app/layout.tsx`**: 
+   - Fijo tipo `LayoutProps` → usando `ReactNode` correcto
+   - Actualizado metadata: título y descripción en español para Brasaland
+
+### Características técnicas:
+✓ Estado local React puro (useState, useEffect)
+✓ Async/await en todas las operaciones
+✓ Error handling con try/catch y mensajes claros
+✓ Confirmación antes de operaciones destructivas (delete)
+✓ Formateo de fechas en es-CO locale
+✓ Auto-dismiss de mensajes (timeouts)
+✓ Colores del dominio (STATUS_LABELS, STAGE_LABELS)
+✓ Tailwind CSS responsive
+✓ Sin recargas de página completa
+✓ TypeScript strict mode validado
+
+### Integración de componentes existentes:
+✓ Reutilización de `CandidateFormModal` en modo edit
+✓ Uso de `trackerApi` para todas las operaciones
+✓ Respeto a etiquetas y colores de `brasaland-domain.ts`
+✓ Consistencia con patrones de Fases 1-2
+
+### Verificación final:
+- Todas las importaciones usando path aliases (@/*)
+- Validación de sintaxis TypeScript en todos los archivos
+- Exportaciones públicas completas en index.ts
+- 1 commit realizado con `git commit -m "feat: implement candidate detail page..."`
+- Git status limpio
+- Fase 3 completada (detalle, pipeline, notas)
+
+### Próximos pasos (fuera de alcance actual):
+- Implementación de búsqueda avanzada
+- Historial de cambios de candidato
+- Integración con sistema de notificaciones
+- Importación/exportación de candidatos
+- Dashboard de analytics
+
+**Estado final: Talento Pipeline Tracker MVP completo con 3 fases de UI + base de servicios**
+
