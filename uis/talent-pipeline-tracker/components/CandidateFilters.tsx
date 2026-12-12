@@ -8,11 +8,7 @@ import type { CandidateStatus, CandidateStage } from '@/types/candidate';
 const statusOptions: (CandidateStatus | '')[] = ['', 'received', 'in_progress', 'selected', 'discarded'];
 const stageOptions: (CandidateStage | '')[] = ['', 'pending', 'review', 'personal_interview', 'technical_interview', 'offer_presented'];
 
-interface CandidateFiltersProps {
-  onFiltersChange: (filters: { status?: string; stage?: string; search?: string }) => void;
-}
-
-export function CandidateFilters({ onFiltersChange }: CandidateFiltersProps) {
+export function CandidateFilters() {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
@@ -34,15 +30,10 @@ export function CandidateFilters({ onFiltersChange }: CandidateFiltersProps) {
       }
       params.delete('page'); // Reset to page 1 on filter change
       router.push(`${pathname}?${params.toString()}`);
-      onFiltersChange({
-        status: currentStatus || undefined,
-        stage: currentStage || undefined,
-        search: searchInput || undefined,
-      });
     }, 300);
 
     return () => clearTimeout(timer);
-  }, [searchInput, router, pathname, searchParams, currentStatus, currentStage, onFiltersChange]);
+  }, [searchInput, router, pathname, searchParams]);
 
   const handleStatusChange = (value: string) => {
     const params = new URLSearchParams(searchParams);
@@ -53,11 +44,6 @@ export function CandidateFilters({ onFiltersChange }: CandidateFiltersProps) {
     }
     params.delete('page'); // Reset to page 1
     router.push(`${pathname}?${params.toString()}`);
-    onFiltersChange({
-      status: value || undefined,
-      stage: currentStage || undefined,
-      search: currentSearch || undefined,
-    });
   };
 
   const handleStageChange = (value: string) => {
@@ -69,17 +55,11 @@ export function CandidateFilters({ onFiltersChange }: CandidateFiltersProps) {
     }
     params.delete('page'); // Reset to page 1
     router.push(`${pathname}?${params.toString()}`);
-    onFiltersChange({
-      status: currentStatus || undefined,
-      stage: value || undefined,
-      search: currentSearch || undefined,
-    });
   };
 
   const handleClearFilters = () => {
     setSearchInput('');
     router.push(pathname);
-    onFiltersChange({});
   };
 
   const hasActiveFilters = currentStatus || currentStage || currentSearch;

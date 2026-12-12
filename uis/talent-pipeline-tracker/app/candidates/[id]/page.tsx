@@ -2,18 +2,16 @@
 
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
+import { useParams } from 'next/navigation';
 import { trackerApi } from '@/services';
 import { CandidatePipelineControls, CandidateNotes, CandidateFormModal } from '@/components';
 import { getStatusColor, getStatusLabel, getStageColor, getStageLabel } from '@/lib/brasaland-domain';
 import type { Candidate } from '@/types/candidate';
 
-interface CandidateDetailPageProps {
-  params: { id: string };
-}
-
 type UIState = 'loading' | 'error' | 'success';
 
-export default function CandidateDetailPage({ params }: CandidateDetailPageProps) {
+export default function CandidateDetailPage() {
+  const params = useParams<{ id: string }>();
   const candidateId = params.id;
 
   const [candidate, setCandidate] = useState<Candidate | null>(null);

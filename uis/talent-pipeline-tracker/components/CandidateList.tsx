@@ -10,6 +10,7 @@ interface CandidateListProps {
   status?: string;
   stage?: string;
   search?: string;
+  onPageChange?: (page: number) => void;
 }
 
 type LoadingState = 'idle' | 'loading' | 'error' | 'success';
@@ -18,10 +19,12 @@ export function CandidateList({
   status,
   stage,
   search,
+  onPageChange,
 }: CandidateListProps) {
   const [state, setState] = useState<LoadingState>('loading');
   const [data, setData] = useState<RecordsListResponse | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [currentPage, setCurrentPage] = useState(1);
   const pageSize = 10;
 
   useEffect(() => {
@@ -34,7 +37,7 @@ export function CandidateList({
           status: status || undefined,
           stage: stage || undefined,
           search: search || undefined,
-          page: 1,
+          page: currentPage,
           limit: pageSize,
         });
         setData(result);
@@ -47,6 +50,11 @@ export function CandidateList({
     };
 
     fetchRecords();
+  }, [status, stage, search, currentPage]);
+
+  // Reset to page 1 when filters change
+  useEffect(() => {
+    setCurrentPage(1);
   }, [status, stage, search]);
 
   const handleRetry = () => {
@@ -57,7 +65,7 @@ export function CandidateList({
       status: status || undefined,
       stage: stage || undefined,
       search: search || undefined,
-      page: 1,
+      page: currentPage,
       limit: pageSize,
     }).then((result) => {
       setData(result);
@@ -67,6 +75,22 @@ export function CandidateList({
       setError(errorMessage);
       setState('error');
     });
+  };
+
+  const handlePreviousPage = () => {
+    if (currentPage > 1) {
+      const newPage = currentPage - 1;
+      setCurrentPage(newPage);
+      onPageChange?.(newPage);
+    }
+  };
+
+  const handleNextPage = () => {
+    if (data && currentPage < Math.ceil(data.total / pageSize)) {
+      const newPage = currentPage + 1;
+      setCurrentPage(newPage);
+      onPageChange?.(newPage);
+    }
   };
 
   if (state === 'loading') {
@@ -136,6 +160,8 @@ export function CandidateList({
     );
   }
 
+  const totalPages = Math.ceil(data.total / pageSize);
+
   return (
     <div className="space-y-6">
       {/* Results Summary */}
@@ -160,6 +186,33 @@ export function CandidateList({
           </Link>
         ))}
       </div>
+
+      {/* Pagination Controls */}
+      {totalPages > 1 && (
+        <div className="flex items-center justify-between bg-white rounded-lg shadow p-4">
+          <button
+            onClick={handlePreviousPage}
+            disabled={currentPage === 1}
+            className="px-4 py-2 bg-amber-600 text-white rounded-md hover:bg-amber-700 disabled:bg-gray-300 disabled:cursor-not-allowed transition-colors font-medium"
+          >
+            ← Anterior
+          </button>
+
+          <div className="text-sm text-gray-600 font-medium">
+            Página <span className="font-semibold text-gray-900">{currentPage}</span> de{' '}
+            <span className="font-semibold text-gray-900">{totalPages}</span>
+            {' '}({data.total} candidatura{data.total !== 1 ? 's' : ''})
+          </div>
+
+          <button
+            onClick={handleNextPage}
+            disabled={currentPage === totalPages}
+            className="px-4 py-2 bg-amber-600 text-white rounded-md hover:bg-amber-700 disabled:bg-gray-300 disabled:cursor-not-allowed transition-colors font-medium"
+          >
+            Siguiente →
+          </button>
+        </div>
+      )}
     </div>
   );
 }

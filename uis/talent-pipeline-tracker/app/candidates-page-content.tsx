@@ -23,7 +23,7 @@ export function CandidatesPageContent() {
       <Navbar onNewCandidateClick={() => setIsFormOpen(true)} />
 
       <div className="max-w-7xl mx-auto px-4 py-8 space-y-6">
-        <CandidateFilters onFiltersChange={() => {}} />
+        <CandidateFilters />
 
         <CandidateList
           key={refreshKey}

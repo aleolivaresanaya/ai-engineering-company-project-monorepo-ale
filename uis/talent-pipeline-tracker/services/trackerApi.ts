@@ -110,8 +110,22 @@ export const trackerApi = {
   },
 
   async getRecordNotes(id: string): Promise<CandidateNote[]> {
-    const response = await request<{ notes: CandidateNote[] }>(`/records/${id}`);
-    return response.notes || [];
+    const response = await request<CandidateNote[] | { notes: CandidateNote[] } | { data: CandidateNote[] }>(
+      `/records/${id}/notes`
+    );
+
+    // Handle different response formats from the API
+    if (Array.isArray(response)) {
+      return response;
+    }
+    if ('notes' in response) {
+      return response.notes;
+    }
+    if ('data' in response) {
+      return response.data;
+    }
+
+    return [];
   },
 
   async addRecordNote(id: string, content: string): Promise<CandidateNote> {
