@@ -61,3 +61,72 @@
 - Integración con API: URL base desde `process.env.NEXT_PUBLIC_API_URL` con fallback.
 - No se modificaron `CONTEXT.es.md`, `.devcontainer/`, `.gitignore` ni configuraciones raíz.
 
+## Sesión 2026-12-12 (Talent Pipeline Tracker - Página de Listado y Formulario de Creación)
+
+- Implementada **página principal de listado de candidaturas** (`/`) con integración completa:
+
+### Componentes creados:
+1. **`components/Navbar.tsx`**: Branding visual de Brasaland (People & Talent)
+   - Paleta de colores cálidos: tonos ámbar, naranja, rojo
+   - Botón principal "+ Nueva Candidatura" para abrir formulario
+
+2. **`components/CandidateFilters.tsx`**: Barra de filtros sincronizada con URL
+   - Filtro por estado: selector con "Todos los estados" + 4 estados del dominio
+   - Filtro por etapa: selector con "Todas las etapas" + 5 etapas del dominio
+   - Búsqueda de texto: campo con debounce 300ms
+   - Sincronización URL mediante `useSearchParams`, `useRouter`, `usePathname`
+   - Botón "Limpiar filtros" cuando hay filtros activos
+   - Sin recargas de página completa
+
+3. **`components/CandidateFormModal.tsx`**: Formulario modal reutilizable
+   - Modo crear (`POST /records`) y editar (`PUT /records/:id`)
+   - Campos: full_name, email, phone, position (con opciones de Brasaland), experience_years, linkedin_url, cv_url
+   - Validaciones: campos requeridos, formato email, experiencia >= 0
+   - Estados: reposo, guardando (spinner), éxito, error
+   - Manejo de errores con mensaje detallado de API
+   - Callback `onSuccess` para actualizar UI sin recargar
+
+4. **`components/CandidateList.tsx`**: Listado de candidaturas
+   - Llamada async a `getRecords()` con sincronización de parámetros
+   - Tres estados UI bien diferenciados:
+     * Loading: skeleton animado
+     * Error: alerta con botón "Reintentar"
+     * Success: grid/lista de candidatos con paginación
+   - Muestra total de candidaturas encontradas
+   - Paginación básica (Anterior/Siguiente) si total > limit
+   - Tarjetas limpias con nombre, email, puesto, experiencia, badges de estado/etapa, contador de notas
+   - Links a detalle (`/candidates/:id`) sin recargas
+   - Estado vacío claro con opción de limpiar filtros
+
+5. **`app/candidates-page-content.tsx`**: Cliente wrapper con lógica de estado
+   - Envuelve `useSearchParams` (evita errores en SSR)
+   - Gestiona modal de formulario
+   - Refresca lista al crear candidato (sin `useSearchParams` directamente)
+
+6. **`app/page.tsx`**: Página raíz con Suspense
+   - Componente `<Suspense>` envolviendo `CandidatesPageContent`
+   - Spinner personalizado mientras carga
+   - Previene errores de `useSearchParams` en Next.js App Router
+
+7. **`app/candidates/[id]/page.tsx`**: Página stub de detalle
+   - Preparada para implementar en próximos pasos
+   - Recibe `params.id` del dynamic segment
+
+### Características técnicas:
+✓ Validación TypeScript strict en todos los componentes
+✓ Estado local React (sin Redux, Zustand, Jotai)
+✓ URL sincronización transparente (sin prop drilling innecesario)
+✓ Debounce en búsqueda (300ms)
+✓ Error handling claro con reintentos
+✓ Componentes client-side donde se necesita (`use client`)
+✓ Tailwind CSS con paleta Brasaland
+✓ Accesibilidad básica (labels, aria-label, etc.)
+✓ Pagination simple y funcional
+✓ Spinner y skeleton loaders
+
+### Verificación:
+- Git status limpio (working tree clean)
+- Trailing whitespace corregido
+- Sintaxis TypeScript validada
+- 1 commit realizado con mensaje descriptivo
+
