@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import { useState, useEffect } from 'react';
+import { useSearchParams, useRouter } from 'next/navigation';
 import { trackerApi } from '@/services';
 import { CandidateCard } from './CandidateCard';
 import type { RecordsListResponse } from '@/types/candidate';
@@ -10,7 +11,6 @@ interface CandidateListProps {
   status?: string;
   stage?: string;
   search?: string;
-  onPageChange?: (page: number) => void;
 }
 
 type LoadingState = 'idle' | 'loading' | 'error' | 'success';
@@ -19,13 +19,25 @@ export function CandidateList({
   status,
   stage,
   search,
-  onPageChange,
 }: CandidateListProps) {
+  const router = useRouter();
+  const searchParams = useSearchParams();
+
   const [state, setState] = useState<LoadingState>('loading');
   const [data, setData] = useState<RecordsListResponse | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [currentPage, setCurrentPage] = useState(1);
+
   const pageSize = 10;
+  const currentPage = parseInt(searchParams.get('page') || '1', 10);
+
+  // Reset page to 1 when filters change (by updating URL)
+  useEffect(() => {
+    if (currentPage !== 1) {
+      const params = new URLSearchParams(searchParams);
+      params.set('page', '1');
+      router.push(`?${params.toString()}`);
+    }
+  }, [status, stage, search]);
 
   useEffect(() => {
     const fetchRecords = async () => {
@@ -52,11 +64,6 @@ export function CandidateList({
     fetchRecords();
   }, [status, stage, search, currentPage]);
 
-  // Reset to page 1 when filters change
-  useEffect(() => {
-    setCurrentPage(1);
-  }, [status, stage, search]);
-
   const handleRetry = () => {
     setState('loading');
     setError(null);
@@ -79,17 +86,17 @@ export function CandidateList({
 
   const handlePreviousPage = () => {
     if (currentPage > 1) {
-      const newPage = currentPage - 1;
-      setCurrentPage(newPage);
-      onPageChange?.(newPage);
+      const params = new URLSearchParams(searchParams);
+      params.set('page', String(currentPage - 1));
+      router.push(`?${params.toString()}`);
     }
   };
 
   const handleNextPage = () => {
     if (data && currentPage < Math.ceil(data.total / pageSize)) {
-      const newPage = currentPage + 1;
-      setCurrentPage(newPage);
-      onPageChange?.(newPage);
+      const params = new URLSearchParams(searchParams);
+      params.set('page', String(currentPage + 1));
+      router.push(`?${params.toString()}`);
     }
   };
 
