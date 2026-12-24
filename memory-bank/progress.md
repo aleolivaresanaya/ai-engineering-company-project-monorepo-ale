@@ -934,3 +934,22 @@ Build output:
 - **Componentes**: 10 (Navbar, Filters, FormModal, List, Card, PipelineControls, Notes, Toast, Layout)
 - **Estado**: Producción lista ✅
 - **Git status**: Cambios preparados para commit ✅
+
+## Hito - Propuesta de Arquitectura Backend
+
+### Avances
+- Creación de docs/ARCHITECTURE_PROPOSAL.md.
+- Propuesta de monolito modular con arquitectura en capas.
+- Estructura de carpetas y módulos del backend.
+- Organización de endpoints y routers por dominio.
+- Documentación de convenciones de FastAPI.
+- Separación entre frontend y backend.
+- Configuración propuesta de CORS y variables de entorno.
+- Identificación de cinco riesgos y medidas de prevención.
+- Integración futura con la API externa de Talent Pipeline Tracker.
+
+### Estado
+- Documento de arquitectura redactado y corregido.
+- Validación final y entrega pendientes.
+- No se implementaron endpoints ni se instalaron dependencias.
+- Se conservaron los proyectos anteriores.
