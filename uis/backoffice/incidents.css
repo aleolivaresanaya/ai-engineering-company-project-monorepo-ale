@@ -1,0 +1,91 @@
+.upload-panel {
+    margin-bottom: 24px;
+}
+
+#incident-form {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 16px;
+    margin-top: 20px;
+}
+
+#csv-file {
+    width: 100%;
+    padding: 18px;
+    border: 1px dashed #999;
+    border-radius: 10px;
+    font: inherit;
+    box-sizing: border-box;
+}
+
+.incident-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+    margin: 24px 0;
+}
+
+.incident-row {
+    margin-top: 18px;
+}
+
+.incident-row-label {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    overflow-wrap: anywhere;
+}
+
+.incident-track {
+    height: 8px;
+    background: #deded7;
+    border-radius: 8px;
+    overflow: hidden;
+    margin-top: 8px;
+}
+
+.incident-fill {
+    height: 100%;
+    background: #b83d2c;
+    border-radius: 8px;
+}
+
+#analysis-message {
+    margin-top: 16px;
+}
+
+#analysis-message.error {
+    color: #b42318;
+}
+
+#analysis-message.success {
+    color: #287342;
+}
+
+#download-results {
+    margin-bottom: 24px;
+}
+
+#valid {
+    color: #287342;
+}
+
+#invalid {
+    color: #b42318;
+}
+
+#incident-results[hidden] {
+    display: none;
+}
+
+button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+@media (max-width: 680px) {
+    .incident-grid {
+        grid-template-columns: 1fr;
+    }
+}

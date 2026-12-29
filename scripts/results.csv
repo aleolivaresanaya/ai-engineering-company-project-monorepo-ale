@@ -1,0 +1,22 @@
+metric,value
+total,100
+valid,96
+invalid,4
+category_CUSTOMER_COMPLAINT,29
+category_EQUIPMENT,17
+category_FOOD_QUALITY,19
+category_STAFF,9
+category_SUPPLY,22
+status_CLOSED,50
+status_DISCARDED,14
+status_OPEN,32
+average_satisfaction,3.46
+satisfaction_score_1,4
+satisfaction_score_2,6
+satisfaction_score_3,12
+satisfaction_score_4,19
+satisfaction_score_5,9
+error_Caso cerrado sin puntuacion,1
+error_Categoria faltante o invalida,1
+error_Descripcion vacia o demasiado corta,1
+error_location_id faltante o invalido,1

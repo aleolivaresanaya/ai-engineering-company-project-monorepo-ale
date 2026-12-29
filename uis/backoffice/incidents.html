@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Panel interno de operaciones de Brasaland.">
+  <title>Brasaland Ops | Incidencias</title>
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#22251f">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="accessibility.css">
+  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&amp;family=Space+Grotesk:wght@400;500;600;700&amp;display=optional" onload="this.onload=null;this.rel='stylesheet'">
+  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&amp;family=Space+Grotesk:wght@400;500;600;700&amp;display=optional"></noscript>
+  <link rel="stylesheet" href="incidents.css">
+</head>
+<body>
+<div class="app-shell">
+<aside class="sidebar"><a class="ops-brand" href="index.html"><span class="ops-mark">B</span><span>BRASA<span>LAND</span><small>OPERACIONES</small></span></a><nav class="side-nav" aria-label="Navegacion interna"><p class="nav-label">Workspace</p><a href="index.html#dashboard">▦ <span>Resumen</span></a><a href="index.html#reservas">⌁ <span>Reservas</span><b>18</b></a><a href="index.html#sedes">⌖ <span>Sedes</span></a><a href="index.html#menu">◈ <span>Menu</span></a><p class="nav-label space">Gestion</p><a href="index.html#equipo">◎ <span>Equipo</span></a><a href="index.html#reportes">↗ <span>Reportes</span></a><a class="is-active" aria-current="page" href="incidents.html">⚑ <span>Incidencias</span></a></nav><div class="sidebar-bottom"><div class="system-status"><i></i> Todos los sistemas operativos</div><a class="user-mini" href="index.html#perfil"><span>AG</span><strong>Ana Garcia<small>Administradora</small></strong><b>•••</b></a></div></aside>
+<main class="main-content">
+    <header class="topbar">
+        <button class="mobile-menu" type="button"
+            aria-label="Abrir menu">☰</button>
+        <div class="breadcrumb">
+            Brasaland <span>/</span> Incidencias
+        </div>
+    </header>
+
+    <div class="content-wrap">
+        <section class="welcome-row">
+            <div>
+                <p class="kicker">Gestion de operaciones</p>
+                <h1>Analisis de <em>incidencias.</em></h1>
+                <p class="intro">
+                    Carga un archivo CSV para consultar
+                    las metricas de Brasaland.
+                </p>
+            </div>
+        </section>
+
+        <article class="panel upload-panel">
+            <h2>Cargar archivo CSV</h2>
+            <form id="incident-form">
+                <label for="csv-file">
+                    Selecciona el archivo de incidencias
+                </label>
+                <input id="csv-file" type="file"
+                    accept=".csv,text/csv" required>
+                <button class="primary-action" type="submit"
+                    id="analyze-button">
+                    Analizar incidencias
+                </button>
+            </form>
+            <p id="analysis-message" role="status"
+                aria-live="polite"></p>
+        </article>
+
+        <section id="incident-results" hidden>
+            <section class="metric-grid">
+                <article class="metric-card highlight">
+                    <span>Total de registros</span>
+                    <strong id="total">0</strong>
+                </article>
+                <article class="metric-card">
+                    <span>Registros validos</span>
+                    <strong id="valid">0</strong>
+                </article>
+                <article class="metric-card">
+                    <span>Registros invalidos</span>
+                    <strong id="invalid">0</strong>
+                </article>
+                <article class="metric-card">
+                    <span>Satisfaccion media</span>
+                    <strong id="satisfaction">--</strong>
+                </article>
+            </section>
+
+            <div class="incident-grid">
+                <article class="panel">
+                    <h2>Incidencias por categoria</h2>
+                    <div id="categories"></div>
+                </article>
+                <article class="panel">
+                    <h2>Incidencias por estado</h2>
+                    <div id="statuses"></div>
+                </article>
+                <article class="panel">
+                    <h2>Distribucion de satisfaccion</h2>
+                    <p id="satisfaction-count"></p>
+                    <div id="scores"></div>
+                </article>
+                <article class="panel">
+                    <h2>Registros invalidos por tipo</h2>
+                    <div id="errors"></div>
+                </article>
+            </div>
+
+            <button class="primary-action"
+                id="download-results" type="button">
+                Descargar resultados CSV ↓
+            </button>
+        </section>
+    </div>
+</main>
+</div>
+<script src="app.js"></script>
+<script src="incidents.js"></script>
+</body>
+</html>
