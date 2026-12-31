@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex, nofollow">
+    <title>Brasaland Ops | Proveedores</title>
+
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="accessibility.css">
+    <link rel="stylesheet" href="suppliers.css">
+
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600;700&display=swap">
+
+    <script src="suppliers.js" defer></script>
+</head>
+
+<body>
+    <div class="app-shell">
+
+        <aside class="sidebar">
+
+            <a class="ops-brand" href="index.html">
+                <span class="ops-mark">B</span>
+                <span>BRASA<span>LAND</span>
+                    <small>OPERACIONES</small>
+                </span>
+            </a>
+
+            <nav class="side-nav" aria-label="Navegación interna">
+
+                <p class="nav-label">Workspace</p>
+
+                <a href="index.html#dashboard">▦ <span>Resumen</span></a>
+                <a href="index.html#reservas">⌁ <span>Reservas</span><b>18</b></a>
+                <a href="index.html#sedes">⌖ <span>Sedes</span></a>
+                <a href="index.html#menu">◈ <span>Menu</span></a>
+
+                <p class="nav-label space">Gestión</p>
+
+                <a href="index.html#equipo">◎ <span>Equipo</span></a>
+                <a href="index.html#reportes">↗ <span>Reportes</span></a>
+                <a href="incidents.html">⚑ <span>Incidencias</span></a>
+
+                <a class="is-active" href="suppliers.html" aria-current="page">
+                    ▤ <span>Proveedores</span>
+                </a>
+
+            </nav>
+
+            <div class="sidebar-bottom">
+                <div class="system-status">
+                    <i></i> Todos los sistemas operativos
+                </div>
+
+                <a class="user-mini" href="index.html#perfil">
+                    <span>AG</span>
+                    <strong>Ana Garcia
+                        <small>Administradora</small>
+                    </strong>
+                    <b>•••</b>
+                </a>
+            </div>
+
+        </aside>
+
+        <main class="main-content">
+
+            <header class="topbar">
+                <button class="mobile-menu" type="button"
+                    aria-label="Abrir menú"
+                    onclick="document.querySelector('.sidebar').classList.toggle('supplier-menu-open')">
+                    ☰
+                </button>
+
+                <div class="breadcrumb">
+                    Brasaland <span>/</span> Proveedores
+                </div>
+
+                <div class="top-actions">
+                    <button class="avatar" type="button"
+                        aria-label="Perfil">AG</button>
+                </div>
+            </header>
+
+            <div class="content-wrap suppliers-content">
+
+                <section class="page-title">
+                    <p class="kicker">Gestión de operaciones</p>
+                    <h1>Directorio de <em>proveedores.</em></h1>
+                    <p>Gestiona los proveedores, tarifas y estados de Brasaland.</p>
+                </section>
+
+                <section class="panel">
+                    <h3>Filtros de búsqueda</h3>
+
+                    <div class="filters">
+
+                        <div>
+                            <label for="filter-country">País</label>
+                            <select id="filter-country">
+                                <option value="">Todos los países</option>
+                                <option value="Colombia">Colombia</option>
+                                <option value="USA">USA</option>
+                            </select>
+                        </div>
+
+                        <div>
+                            <label for="filter-category">Categoría</label>
+                            <select id="filter-category">
+                                <option value="">Todas las categorías</option>
+                            </select>
+                        </div>
+
+                        <button type="button" id="clear-filters">
+                            Limpiar filtros
+                        </button>
+
+                    </div>
+                </section>
+
+                <section class="panel">
+
+                    <h3>Proveedores registrados</h3>
+
+                    <p id="supplier-count"></p>
+                    <p id="list-message" role="status"></p>
+
+                    <div class="table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Nombre</th>
+                                    <th>País</th>
+                                    <th>Categorías</th>
+                                    <th>Tarifa</th>
+                                    <th>Moneda</th>
+                                    <th>Estado</th>
+                                    <th>Última actualización</th>
+                                    <th>Acciones</th>
+                                </tr>
+                            </thead>
+
+                            <tbody id="suppliers-table"></tbody>
+                        </table>
+                    </div>
+
+                </section>
+
+                <section class="panel">
+
+                    <h3>Registrar nuevo proveedor</h3>
+
+                    <form id="supplier-form">
+
+                        <div class="form-grid">
+
+                            <div>
+                                <label for="name">Nombre *</label>
+                                <input id="name" name="name" required>
+                            </div>
+
+                            <div>
+                                <label for="country">País *</label>
+                                <select id="country" name="country" required>
+                                    <option value="">Seleccionar país</option>
+                                    <option value="Colombia">Colombia</option>
+                                    <option value="USA">USA</option>
+                                </select>
+                            </div>
+
+                            <div>
+                                <label for="rate">Tarifa por unidad *</label>
+                                <input type="number" id="rate"
+                                    name="rate_per_unit"
+                                    min="0.01" step="any" required>
+                            </div>
+
+                            <div>
+                                <label for="currency">Moneda *</label>
+                                <select id="currency" name="currency" required>
+                                    <option value="">Seleccionar moneda</option>
+                                    <option value="COP">COP</option>
+                                    <option value="USD">USD</option>
+                                </select>
+                            </div>
+
+                            <div>
+                                <label for="status">Estado *</label>
+                                <select id="status" name="status" required>
+                                    <option value="active">Activo</option>
+                                    <option value="suspended">Suspendido</option>
+                                </select>
+                            </div>
+
+                            <div>
+                                <label for="email">Correo electrónico</label>
+                                <input type="email" id="email"
+                                    name="contact_email">
+                            </div>
+
+                        </div>
+
+                        <fieldset>
+                            <legend>Categorías *</legend>
+                            <div id="category-options"
+                                class="category-options"></div>
+                        </fieldset>
+
+                        <label for="notes">Notas</label>
+                        <textarea id="notes" name="notes" rows="4"></textarea>
+
+                        <p id="form-message" role="status"></p>
+
+                        <button type="submit" class="primary-button">
+                            Registrar proveedor
+                        </button>
+
+                    </form>
+
+                </section>
+
+            </div>
+
+        </main>
+
+    </div>
+</body>
+</html>
