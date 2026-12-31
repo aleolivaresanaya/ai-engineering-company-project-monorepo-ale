@@ -953,3 +953,38 @@ Build output:
 - Validación final y entrega pendientes.
 - No se implementaron endpoints ni se instalaron dependencias.
 - Se conservaron los proyectos anteriores.
+
+
+## Directorio de proveedores - 31/12/2026
+
+Rama: feat/supplier-directory
+
+### Implementación completada
+
+- Modelos y validaciones con Pydantic.
+- Persistencia de datos con TinyDB.
+- Seeder de 15 proveedores sin duplicados.
+- Implementación de los seis endpoints REST.
+- Filtros por país y categoría.
+- Formulario de registro de proveedores.
+- Actualización de tarifas y estados.
+- Manejo de errores HTTP.
+- Integración con el menú del Backoffice.
+- Diseño consistente con la identidad visual de Brasaland.
+- Actualización del README.
+
+### Pruebas realizadas
+
+- Validación de tarifas negativas.
+- Validación de estados y categorías inválidas.
+- Validación de moneda según el país.
+- Registro de proveedores desde la interfaz.
+- Actualización de tarifas y suspensión.
+- Eliminación de proveedores de prueba.
+- Verificación de los 15 proveedores originales.
+
+### Pendiente
+
+- Revisión final del código.
+- Commit y push.
+- Pull request.

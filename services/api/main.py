@@ -5,13 +5,16 @@ import io
 from fastapi import FastAPI, File, HTTPException, UploadFile
 
 from scripts.incidents_service import analyze_csv, export_results
+from services.api.routes.suppliers import router as suppliers_router
 
 
 app = FastAPI(
-    title="Brasaland Incidents API",
-    description="API para el analisis de incidencias de Brasaland",
+    title="Brasaland API",
+    description="API para la gestion de incidencias y proveedores de Brasaland",
     version="1.0.0",
 )
+
+app.include_router(suppliers_router)
 
 latest_results = None
 
